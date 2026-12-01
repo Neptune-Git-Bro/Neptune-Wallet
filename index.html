@@ -2,584 +2,561 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Neptune Wallet | Banking, Wallets & P2P</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neptune Wallet | Banking & Crypto</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://js.paystack.co/v1/inline.js"></script>
   <style>
     :root {
-      --bg: #f4f6fb;
+      --bg: #f3f5f9;
       --surface: #ffffff;
-      --surface-soft: #eef2ff;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #4f46e5;
-      --primary-dark: #3730a3;
-      --mint: #10b981;
-      --mint-bg: #d1fae5;
+      --border: #e5e9f2;
+      --text: #111827;
+      --muted: #6b7280;
+      --brand: #5b21b6;
+      --emerald: #00b875;
+      --emerald-soft: #e6f9f1;
+      --purple-soft: #f3e8ff;
       --amber: #f59e0b;
-      --amber-bg: #fef3c7;
-      --pink: #ec4899;
+      --amber-soft: #fef3c7;
       --danger: #ef4444;
-      --radius: 20px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 92px; }
-    .container { max-width: 540px; margin: 0 auto; padding: 14px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 86px; }
+    .app-shell { max-width: 480px; margin: 0 auto; padding: 12px 14px; }
 
-    /* Header & Custom N-Strikethrough Logo */
-    header { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px 16px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 900; letter-spacing: -0.5px; color: var(--text); }
-    .logo-mark {
-      width: 38px; height: 38px; border-radius: 12px;
-      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
-      flex-shrink: 0;
+    .n-logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #5b21b6, #7c3aed);
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(91, 33, 182, 0.25); flex-shrink: 0;
     }
-    .pill-tag { font-size: 0.72rem; padding: 4px 10px; border-radius: 99px; background: var(--mint-bg); color: #065f46; font-weight: 800; }
 
-    /* Cards & Buttons */
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04); }
-    .card-title { font-size: 1rem; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .btn { background: var(--primary); color: #ffffff; border: none; padding: 13px 16px; border-radius: 14px; font-weight: 800; font-size: 0.92rem; cursor: pointer; width: 100%; transition: 0.15s; }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-mint { background: var(--mint); color: #022c22; }
-    .btn-soft { background: var(--surface-soft); color: var(--primary); }
-    .btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
-    .btn-sm { padding: 8px 13px; font-size: 0.8rem; width: auto; border-radius: 11px; }
-    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 2px 14px; }
+    .user-greet { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1rem; }
+    .top-icons { display: flex; align-items: center; gap: 12px; }
+    .icon-pill { position: relative; background: var(--surface); border: 1px solid var(--border); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; cursor: pointer; }
+    .help-tag { position: absolute; top: -6px; right: -8px; background: #fce7f3; color: #db2777; font-size: 0.55rem; font-weight: 900; padding: 1px 4px; border-radius: 6px; }
 
-    /* Inputs */
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
-    input, select { width: 100%; background: #f8fafc; border: 1.5px solid var(--border); color: var(--text); padding: 12px 13px; border-radius: 13px; font-size: 0.95rem; font-weight: 600; outline: none; }
-    input:focus, select:focus { border-color: var(--primary); background: #ffffff; }
+    .card { background: var(--surface); border-radius: 18px; padding: 15px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(17, 24, 39, 0.03); }
+    .card-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.95rem; margin-bottom: 12px; }
+
+    .hero-card {
+      background: linear-gradient(135deg, #00b875 0%, #059669 52%, #4f46e5 100%);
+      color: #fff; border-radius: 20px; padding: 16px 18px; margin-bottom: 12px;
+      box-shadow: 0 10px 24px rgba(0, 184, 117, 0.22);
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; }
+    .add-money-btn { background: #ffffff; color: #065f46; border: none; padding: 7px 14px; border-radius: 99px; font-weight: 800; font-size: 0.78rem; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .hero-balance { font-size: 1.85rem; font-weight: 900; letter-spacing: -0.5px; margin: 8px 0 6px; display: flex; align-items: center; gap: 8px; }
+    .hero-sub { font-size: 0.74rem; opacity: 0.92; display: flex; justify-content: space-between; align-items: center; }
+
+    .action-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+    .act-item { cursor: pointer; padding: 4px 0; }
+    .act-box { width: 46px; height: 46px; margin: 0 auto 6px; border-radius: 15px; background: var(--emerald-soft); color: var(--emerald); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
+    .act-box.purple { background: var(--purple-soft); color: var(--brand); }
+    .act-label { font-size: 0.74rem; font-weight: 700; color: var(--text); }
+
+    .service-8 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 6px; text-align: center; }
+    .srv-circle { width: 42px; height: 42px; margin: 0 auto 5px; border-radius: 50%; background: var(--emerald-soft); display: flex; align-items: center; justify-content: center; font-size: 1.15rem; position: relative; }
+    .srv-badge { position: absolute; top: -4px; right: -6px; background: var(--brand); color: #fff; font-size: 0.55rem; font-weight: 900; padding: 1px 5px; border-radius: 99px; }
+
+    .crypto-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .crypto-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px; }
+    .crypto-top { display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 800; color: var(--muted); }
+    .crypto-val { font-size: 1.05rem; font-weight: 900; margin-top: 3px; }
+
+    .btn { background: var(--emerald); color: #fff; border: none; padding: 13px; border-radius: 99px; font-weight: 800; font-size: 0.9rem; cursor: pointer; width: 100%; }
+    .btn-brand { background: var(--brand); }
+    .btn-soft { background: var(--emerald-soft); color: #065f46; }
+    .btn-sm { padding: 7px 13px; font-size: 0.76rem; width: auto; }
+    .form-group { margin-bottom: 11px; }
+    label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input, select { width: 100%; background: #f8fafc; border: 1.5px solid var(--border); padding: 11px 12px; border-radius: 12px; font-size: 0.92rem; font-weight: 600; outline: none; }
+    input:focus, select:focus { border-color: var(--emerald); background: #fff; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    /* Hero Account Banner */
-    .hero-bank {
-      background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #6d28d9 100%);
-      color: #ffffff; border-radius: 22px; padding: 20px; margin-bottom: 14px;
-      box-shadow: 0 12px 28px rgba(79, 70, 229, 0.25);
-    }
-    .acct-chip {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(255,255,255,0.16); padding: 6px 12px; border-radius: 99px;
-      font-size: 0.8rem; font-weight: 700; cursor: pointer; margin-bottom: 14px;
-    }
-    .hero-bal-label { font-size: 0.8rem; opacity: 0.85; font-weight: 600; }
-    .hero-bal { font-size: 2rem; font-weight: 900; letter-spacing: -0.8px; margin: 4px 0 14px; }
-    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .quick-btn {
-      background: rgba(255,255,255,0.15); border: none; color: #fff;
-      padding: 10px 4px; border-radius: 14px; font-size: 0.76rem; font-weight: 800;
-      cursor: pointer; text-align: center;
-    }
+    .v-card { background: linear-gradient(135deg, #111827, #312e81); color: #fff; border-radius: 18px; padding: 18px; margin-bottom: 10px; }
+    .v-card.green { background: linear-gradient(135deg, #065f46, #00b875); }
+    .v-card-num { font-family: monospace; font-size: 1.1rem; letter-spacing: 2px; margin: 16px 0 12px; font-weight: 700; }
 
-    /* Multi-Currency Scroll Strip */
-    .wallet-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-    .wallet-pill { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 13px; }
-    .wallet-pill-top { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 800; color: var(--muted); }
-    .wallet-pill-amt { font-size: 1.12rem; font-weight: 900; margin-top: 4px; }
-    .wallet-pill-lock { font-size: 0.72rem; color: var(--amber); font-weight: 700; margin-top: 2px; }
+    .prog-bg { width: 100%; height: 8px; background: #e5e7eb; border-radius: 99px; overflow: hidden; margin: 7px 0; }
+    .prog-fill { height: 100%; background: var(--emerald); }
 
-    /* Virtual Debit Card Visual */
-    .v-card {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #334155 100%);
-      color: #fff; border-radius: 20px; padding: 20px; margin-bottom: 12px; position: relative;
-    }
-    .v-card.usd { background: linear-gradient(135deg, #065f46 0%, #059669 60%, #10b981 100%); }
-    .v-card-num { font-family: monospace; font-size: 1.15rem; letter-spacing: 2px; margin: 18px 0 14px; font-weight: 700; }
-
-    /* Progress Bar for Savings */
-    .progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 8px 0; }
-    .progress-fill { height: 100%; background: var(--mint); border-radius: 99px; }
-
-    /* Bottom Floating Navigation */
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 8px 6px 12px; z-index: 50; max-width: 540px; margin: 0 auto;
+      position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto;
+      background: #ffffff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 7px 4px 10px; z-index: 40;
     }
-    .nav-item { background: transparent; border: none; color: var(--muted); font-size: 0.72rem; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
-    .nav-item.active { color: var(--primary); }
-    .nav-icon { font-size: 1.15rem; }
+    .nav-btn { background: none; border: none; color: var(--muted); font-size: 0.68rem; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .nav-btn.active { color: var(--emerald); }
+    .nav-ico { font-size: 1.15rem; }
 
-    /* Lists & Chat */
-    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 10px; }
-    .list-item:last-child { border-bottom: none; }
-    .muted { color: var(--muted); font-size: 0.8rem; }
-    .chat-box { height: 210px; overflow-y: auto; background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin: 10px 0; display: flex; flex-direction: column; gap: 8px; }
-    .msg { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 0.85rem; line-height: 1.4; }
-    .msg.mine { align-self: flex-end; background: var(--primary); color: #fff; }
-    .msg.theirs { align-self: flex-start; background: #e2e8f0; color: var(--text); }
-    .msg.sys { align-self: center; background: var(--amber-bg); color: #92400e; font-size: 0.76rem; font-weight: 700; text-align: center; }
+    .sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: flex-end; justify-content: center; z-index: 90; }
+    .sheet-backdrop.open { display: flex; }
+    .sheet-box { background: #fff; width: 100%; max-width: 480px; border-radius: 24px 24px 0 0; padding: 20px 16px 28px; max-height: 88vh; overflow-y: auto; animation: slideUp 0.2s ease-out; }
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-    /* Receipt Modal */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
-    .modal-backdrop.open { display: flex; }
-    .receipt-wrapper { width: 100%; max-width: 390px; }
-    .receipt-paper { background: #ffffff; color: #0f172a; width: 100%; border-radius: 22px; padding: 22px; }
-    .receipt-header { text-align: center; border-bottom: 2px dashed #cbd5e1; padding-bottom: 14px; margin-bottom: 14px; }
-    .receipt-row { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 9px; gap: 12px; }
-    .receipt-row span:first-child { color: #64748b; }
-    .receipt-row span:last-child { font-weight: 800; text-align: right; word-break: break-all; }
-    .hash-box { background: #f1f5f9; padding: 9px; border-radius: 10px; font-family: monospace; font-size: 0.68rem; word-break: break-all; color: #334155; margin-top: 10px; }
+    .modal-center { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 120; }
+    .modal-center.open { display: flex; }
+    .receipt-paper { background: #fff; width: 100%; max-width: 370px; border-radius: 20px; padding: 20px; }
+    .rcp-row { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 8px; gap: 10px; }
+    .rcp-row span:first-child { color: var(--muted); }
+    .rcp-row span:last-child { font-weight: 800; text-align: right; word-break: break-all; }
 
+    .chat-box { height: 180px; overflow-y: auto; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+    .msg { max-width: 80%; padding: 8px 11px; border-radius: 12px; font-size: 0.82rem; }
+    .msg.mine { align-self: flex-end; background: var(--emerald); color: #fff; }
+    .msg.theirs { align-self: flex-start; background: #e5e7eb; }
+    .msg.sys { align-self: center; background: var(--amber-soft); color: #92400e; font-size: 0.72rem; font-weight: 700; }
+
+    .list-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    .list-row:last-child { border-bottom: none; }
+    .muted { color: var(--muted); font-size: 0.76rem; }
     .hidden { display: none !important; }
-    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 11px 18px; border-radius: 99px; font-size: 0.84rem; font-weight: 700; z-index: 200; display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 0.82rem; font-weight: 700; z-index: 200; display: none; }
   </style>
 </head>
 <body>
 
-<div class="container">
-  <header>
-    <div class="brand">
-      <!-- Custom Neptune N-Strikethrough SVG Logo -->
-      <div class="logo-mark">
-        <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
-          <path d="M8 25V7L24 25V7" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<div class="app-shell">
+
+  <!-- AUTH SCREEN -->
+  <div id="authScreen">
+    <div style="display:flex; align-items:center; gap:10px; padding:12px 0 18px;">
+      <div class="n-logo">
+        <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+          <path d="M8 25V7L24 25V7" stroke="#FFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
           <line x1="4" y1="16" x2="28" y2="16" stroke="#34D399" stroke-width="3.2" stroke-linecap="round"/>
         </svg>
       </div>
-      <div>Neptune <span style="color:var(--primary);">Wallet</span></div>
+      <div style="font-size:1.25rem; font-weight:900;">Neptune <span style="color:var(--emerald);">Wallet</span></div>
     </div>
-    <div id="userHeader" class="hidden" style="display:flex; align-items:center; gap:8px;">
-      <span id="navUsername" class="pill-tag">@neptune</span>
-      <button class="btn btn-outline btn-sm" onclick="logout()">Exit</button>
-    </div>
-  </header>
 
-  <!-- AUTH SCREEN -->
-  <div id="authSection">
     <div class="card">
-      <div class="card-title">Welcome to Neptune Wallet</div>
-      <p class="muted" style="margin-bottom: 14px; line-height: 1.45;">
-        Your all-in-one bank, multi-currency wallet, and P2P desk. New accounts start with <strong>₦250,000, $500, 500 USDT, 2.5 SOL & 0.015 BTC</strong> to play around with!
+      <div style="font-size:1.1rem; font-weight:900; margin-bottom:6px;">Banking, Multi-Currency & P2P</div>
+      <p class="muted" style="margin-bottom:14px; line-height:1.45;">
+        Send Naira, hold global currencies, swap crypto, and verify every transaction on-ledger.
       </p>
       <div class="form-group">
         <label>Email Address</label>
-        <input type="email" id="authEmail" placeholder="chief@neptune.app" />
+        <input type="email" id="authEmail" placeholder="you@example.com" />
       </div>
       <div class="form-group">
         <label>Password (min 6 chars)</label>
         <input type="password" id="authPassword" placeholder="••••••••" />
       </div>
       <div class="form-group">
-        <label>Neptune Tag (Username for new signups)</label>
-        <input type="text" id="authUsername" placeholder="e.g. big_neptune" />
+        <label>Neptune @Tag (for new signups)</label>
+        <input type="text" id="authUsername" placeholder="e.g. neptune" />
       </div>
-      <div class="row" style="margin-top: 14px;">
+      <div class="row" style="margin-top:14px;">
         <button class="btn" onclick="handleLogin()">Log In</button>
-        <button class="btn btn-soft" onclick="handleSignup()">Open Account</button>
+        <button class="btn btn-brand" onclick="handleSignup()">Open Account</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">Verify Any Neptune Receipt</div>
+      <div class="card-head">Public Receipt Verifier</div>
       <div class="row" style="grid-template-columns: 2fr 1fr;">
-        <input type="text" id="publicVerifyInput" placeholder="RCP-... or BNK-..." />
-        <button class="btn btn-outline" onclick="verifyReceiptByCode('publicVerifyInput')">Check</button>
+        <input type="text" id="pubVerifyCode" placeholder="DEP-..., RCP-... or BNK-..." />
+        <button class="btn btn-soft" onclick="verifyFromInput('pubVerifyCode')">Verify</button>
       </div>
     </div>
   </div>
 
-  <!-- MAIN APP -->
-  <div id="appSection" class="hidden">
+  <!-- MAIN LOGGED-IN APP -->
+  <div id="mainApp" class="hidden">
 
-    <!-- TAB 1: HOME (BANKING + WALLETS) -->
-    <div id="tab-home" class="tab-panel">
-      <div class="hero-bank">
-        <div class="acct-chip" onclick="copyAccountNumber()">
-          <span id="bankNameLabel">Neptune MFB</span> • <strong id="acctNumLabel">0000000000</strong> 📋
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <div class="user-greet">
+        <div class="n-logo">
+          <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
+            <path d="M8 25V7L24 25V7" stroke="#FFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="4" y1="16" x2="28" y2="16" stroke="#34D399" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
         </div>
-        <div class="hero-bal-label">Primary Naira Balance</div>
-        <div class="hero-bal" id="heroNgnBalance">₦0.00</div>
-        <div class="quick-grid">
-          <button class="quick-btn" onclick="goTab('pay')">💸<br/>Send</button>
-          <button class="quick-btn" onclick="goTab('cards')">💳<br/>Cards & Vault</button>
-          <button class="quick-btn" onclick="goTab('swap')">🔄<br/>Swap & P2P</button>
-          <button class="quick-btn" onclick="goTab('receipts')">🧾<br/>Receipts</button>
+        <div>
+          <div id="topGreetName">Hi, NEPTUNE</div>
+          <div class="muted" style="font-size:0.7rem;" onclick="copyAcct()">Acct: <strong id="topAcctNum">9012345678</strong> 📋</div>
         </div>
       </div>
-
-      <div class="card-title" style="padding: 0 4px;">
-        <span>Multi-Currency Wallets</span>
-        <span class="muted" id="liveRateLabel">Loading rates...</span>
-      </div>
-      <div class="wallet-strip" id="walletsContainer"></div>
-
-      <div class="card">
-        <div class="card-title">Recent Money Moves</div>
-        <div id="homeRecentList"></div>
+      <div class="top-icons">
+        <div class="icon-pill" onclick="openSheet('sheet-support')">🎧<span class="help-tag">HELP</span></div>
+        <div class="icon-pill" onclick="openSheet('sheet-verify')">📷</div>
       </div>
     </div>
 
-    <!-- TAB 2: SEND MONEY & BILLS -->
-    <div id="tab-pay" class="tab-panel hidden">
-      <!-- Neptune Tag Instant Transfer -->
-      <div class="card">
-        <div class="card-title">Send Urgent 2k (Free @Tag Transfer)</div>
-        <div class="row">
-          <div class="form-group">
-            <label>Recipient @Tag</label>
-            <input type="text" id="txRecipient" placeholder="e.g. neptune" />
-          </div>
-          <div class="form-group">
-            <label>Currency</label>
-            <select id="txCurrency">
-              <option value="NGN">NGN (₦)</option>
-              <option value="USD">USD ($)</option>
-              <option value="USDT">USDT</option>
-              <option value="SOL">SOL</option>
-              <option value="BTC">BTC</option>
-            </select>
-          </div>
+    <!-- ==================== PAGE 1: HOME ==================== -->
+    <div id="page-home" class="page-view">
+      <!-- Hero Balance Card -->
+      <div class="hero-card">
+        <div class="hero-top">
+          <span onclick="togglePrivacy()" style="cursor:pointer;">🛡️ Available Balance <span id="eyeIcon">👁️</span></span>
+          <button class="add-money-btn" onclick="openSheet('sheet-addmoney')">+ Add Money</button>
         </div>
-        <div class="row">
-          <div class="form-group">
-            <label>Amount</label>
-            <input type="number" id="txAmount" placeholder="2000" step="any" />
-          </div>
-          <div class="form-group">
-            <label>Vibe / Narration</label>
-            <input type="text" id="txNote" placeholder="Hold this urgent 2k" />
-          </div>
+        <div class="hero-balance" onclick="togglePrivacy()" style="cursor:pointer;">
+          <span id="heroBalDisplay">₦0.00</span>
         </div>
-        <button class="btn" id="btnTransfer" onclick="submitTransfer()">Send Instantly (₦0 Fee)</button>
+        <div class="hero-sub">
+          <span>Neptune Microfinance Bank</span>
+          <span onclick="switchPage('me')" style="cursor:pointer; text-decoration:underline;">Transactions ›</span>
+        </div>
       </div>
 
-      <!-- External Bank Transfer -->
+      <!-- 4-Column Core Actions -->
       <div class="card">
-        <div class="card-title">Transfer to Any Bank Account</div>
-        <div class="row">
-          <div class="form-group">
-            <label>Select Bank</label>
-            <select id="extBankName">
-              <option value="OPay">OPay</option>
-              <option value="PalmPay">PalmPay</option>
-              <option value="Kuda Bank">Kuda Bank</option>
-              <option value="GTBank">GTBank</option>
-              <option value="Access Bank">Access Bank</option>
-              <option value="Zenith Bank">Zenith Bank</option>
-              <option value="Moniepoint">Moniepoint MFB</option>
-            </select>
+        <div class="action-4">
+          <div class="act-item" onclick="openSheet('sheet-neptune-tx')">
+            <div class="act-box">👤</div>
+            <div class="act-label">To Neptune</div>
           </div>
-          <div class="form-group">
-            <label>10-Digit Account No.</label>
-            <input type="text" id="extAcctNum" maxlength="10" placeholder="8012345678" />
+          <div class="act-item" onclick="openSheet('sheet-bank-tx')">
+            <div class="act-box">🏛️</div>
+            <div class="act-label">To Bank</div>
           </div>
-        </div>
-        <div class="row">
-          <div class="form-group">
-            <label>Account Name</label>
-            <input type="text" id="extAcctName" placeholder="e.g. Chukwudi Daniel" />
+          <div class="act-item" onclick="switchPage('wealth')">
+            <div class="act-box">🔒</div>
+            <div class="act-label">SafeBox</div>
           </div>
-          <div class="form-group">
-            <label>Amount (NGN)</label>
-            <input type="number" id="extAmount" placeholder="5000" />
+          <div class="act-item" onclick="openSheet('sheet-p2p')">
+            <div class="act-box purple">🤝</div>
+            <div class="act-label">P2P Desk</div>
           </div>
         </div>
-        <button class="btn btn-mint" onclick="submitExternalBankTransfer()">Send Bank Transfer</button>
       </div>
 
-      <!-- Airtime, Data & Bills -->
+      <!-- 8-Icon Lifestyle, Bills & Crypto Grid -->
       <div class="card">
-        <div class="card-title">Airtime, Data & NEPA Bills</div>
-        <div class="row">
-          <div class="form-group">
-            <label>Bill Type</label>
-            <select id="billType">
-              <option value="AIRTIME">Airtime Top-Up</option>
-              <option value="DATA">Mobile Data Bundle</option>
-              <option value="ELECTRICITY">NEPA / Prepaid Meter</option>
-              <option value="CABLE_TV">DStv / GOtv Subscription</option>
-            </select>
+        <div class="service-8">
+          <div class="act-item" onclick="openBillSheet('AIRTIME', 'MTN')">
+            <div class="srv-circle">📱</div>
+            <div class="act-label">Airtime</div>
           </div>
-          <div class="form-group">
-            <label>Network / Provider</label>
-            <select id="billProvider">
-              <option value="MTN">MTN</option>
-              <option value="Airtel">Airtel</option>
-              <option value="Glo">Glo</option>
-              <option value="9mobile">9mobile</option>
-              <option value="BEDC Prepaid">BEDC / IKEDC</option>
-              <option value="DStv">DStv</option>
-            </select>
+          <div class="act-item" onclick="openBillSheet('DATA', 'MTN Data')">
+            <div class="srv-circle">📶</div>
+            <div class="act-label">Data</div>
+          </div>
+          <div class="act-item" onclick="openBillSheet('BETTING', 'SportyBet')">
+            <div class="srv-circle">⚽</div>
+            <div class="act-label">Betting</div>
+          </div>
+          <div class="act-item" onclick="openBillSheet('CABLE_TV', 'DStv')">
+            <div class="srv-circle">📺</div>
+            <div class="act-label">TV</div>
+          </div>
+          <div class="act-item" onclick="switchPage('wealth')">
+            <div class="srv-circle" style="background:var(--purple-soft);">🐷</div>
+            <div class="act-label">Vaults</div>
+          </div>
+          <div class="act-item" onclick="openSheet('sheet-swap')">
+            <div class="srv-circle" style="background:var(--purple-soft);">🔄</div>
+            <div class="act-label">Swap FX</div>
+          </div>
+          <div class="act-item" onclick="switchPage('cards')">
+            <div class="srv-circle" style="background:var(--purple-soft);">💳</div>
+            <div class="act-label">Cards</div>
+          </div>
+          <div class="act-item" onclick="openSheet('sheet-verify')">
+            <div class="srv-circle">🧾<span class="srv-badge">SHA</span></div>
+            <div class="act-label">Verify</div>
           </div>
         </div>
-        <div class="row">
-          <div class="form-group">
-            <label>Phone / Meter / IUC No.</label>
-            <input type="text" id="billTarget" placeholder="08030000000" />
-          </div>
-          <div class="form-group">
-            <label>Amount (NGN)</label>
-            <input type="number" id="billAmount" placeholder="1000" />
-          </div>
+      </div>
+
+      <!-- Multi-Currency Global & Crypto Wallets -->
+      <div class="card">
+        <div class="card-head">
+          <span>Global & Crypto Wallets</span>
+          <span class="muted" id="liveFxRate">1 USDT ≈ ₦1,650</span>
         </div>
-        <button class="btn btn-soft" onclick="submitBillPayment()">Pay Bill Instantly</button>
+        <div class="crypto-grid" id="multiWalletsGrid"></div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="card">
+        <div class="card-head">
+          <span>Recent Money Moves</span>
+          <span class="muted" style="cursor:pointer;" onclick="switchPage('me')">See All ›</span>
+        </div>
+        <div id="homeRecentTx"></div>
       </div>
     </div>
 
-    <!-- TAB 3: VIRTUAL CARDS & SAPA VAULTS -->
-    <div id="tab-cards" class="tab-panel hidden">
+    <!-- ==================== PAGE 2: P2P & SWAP ==================== -->
+    <div id="page-exchange" class="page-view hidden">
       <div class="card">
-        <div class="card-title">
-          <span>My Virtual Debit Cards</span>
-          <button class="btn btn-sm" onclick="toggleCardForm()">+ New Card</button>
-        </div>
-
-        <div id="newCardForm" class="hidden" style="background:#f8fafc; padding:12px; border-radius:14px; margin-bottom:12px; border:1px solid var(--border);">
-          <div class="form-group">
-            <label>Card Nickname</label>
-            <input type="text" id="cardLabel" placeholder="e.g. Chop Life Dollar Card" />
-          </div>
-          <div class="row">
-            <div class="form-group">
-              <label>Currency</label>
-              <select id="cardCurrency">
-                <option value="USD">USD ($)</option>
-                <option value="NGN">NGN (₦)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Initial Funding</label>
-              <input type="number" id="cardFund" placeholder="25" />
-            </div>
-          </div>
-          <button class="btn" onclick="createNewCard()">Mint Virtual Card</button>
-        </div>
-
-        <div id="virtualCardsList"></div>
-      </div>
-
-      <!-- Target Savings Vaults -->
-      <div class="card">
-        <div class="card-title">
-          <span>Lock Funds Before You Chop Am (14.5% APY)</span>
-          <button class="btn btn-mint btn-sm" onclick="toggleVaultForm()">+ Lock Cash</button>
-        </div>
-
-        <div id="newVaultForm" class="hidden" style="background:#f8fafc; padding:12px; border-radius:14px; margin-bottom:12px; border:1px solid var(--border);">
-          <div class="form-group">
-            <label>Vault Goal Name</label>
-            <input type="text" id="vaultTitle" placeholder="e.g. Japa Fund / New iPhone / Rent" />
-          </div>
-          <div class="row">
-            <div class="form-group">
-              <label>Currency</label>
-              <select id="vaultCurrency">
-                <option value="NGN">NGN (₦)</option>
-                <option value="USD">USD ($)</option>
-                <option value="USDT">USDT</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Amount to Lock Now</label>
-              <input type="number" id="vaultDeposit" placeholder="50000" />
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Target Goal Amount</label>
-            <input type="number" id="vaultTarget" placeholder="200000" />
-          </div>
-          <button class="btn btn-mint" onclick="createNewVault()">Lock Funds Safely</button>
-        </div>
-
-        <div id="savingsVaultsList"></div>
-      </div>
-    </div>
-
-    <!-- TAB 4: SWAP & P2P MARKET -->
-    <div id="tab-swap" class="tab-panel hidden">
-      <div class="card">
-        <div class="card-title">Instant Currency Swap</div>
+        <div class="card-head">Instant Currency & Crypto Swap</div>
         <div class="row">
-          <div class="form-group">
-            <label>From</label>
-            <select id="swapFrom" onchange="updateSwapPreview()">
-              <option value="NGN">NGN</option>
-              <option value="USD">USD</option>
-              <option value="USDT">USDT</option>
-              <option value="SOL">SOL</option>
-              <option value="BTC">BTC</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>To</label>
-            <select id="swapTo" onchange="updateSwapPreview()">
-              <option value="USDT" selected>USDT</option>
-              <option value="NGN">NGN</option>
-              <option value="USD">USD</option>
-              <option value="SOL">SOL</option>
-              <option value="BTC">BTC</option>
-            </select>
-          </div>
+          <div class="form-group"><label>From</label><select id="swapFrom" onchange="updateSwapPreview()"><option value="NGN">NGN</option><option value="USD">USD</option><option value="USDT">USDT</option><option value="SOL">SOL</option><option value="BTC">BTC</option></select></div>
+          <div class="form-group"><label>To</label><select id="swapTo" onchange="updateSwapPreview()"><option value="USDT" selected>USDT</option><option value="NGN">NGN</option><option value="USD">USD</option><option value="SOL">SOL</option><option value="BTC">BTC</option></select></div>
         </div>
-        <div class="form-group">
-          <label>Amount to Swap</label>
-          <input type="number" id="swapAmount" placeholder="16500" step="any" oninput="updateSwapPreview()" />
+        <div class="form-group"><label>Amount</label><input type="number" id="swapAmount" placeholder="5000" oninput="updateSwapPreview()" /></div>
+        <div style="background:#f8fafc; padding:10px; border-radius:12px; margin-bottom:12px; font-size:0.82rem;">
+          <div style="display:flex; justify-content:space-between;"><span>Fee (0.5%)</span><strong id="swapFeePreview">0.00</strong></div>
+          <div style="display:flex; justify-content:space-between; margin-top:4px;"><span>You Receive</span><strong style="color:var(--emerald);" id="swapReceivePreview">0.00</strong></div>
         </div>
-        <div style="background:var(--surface-soft); padding:12px; border-radius:13px; margin-bottom:12px;">
-          <div class="receipt-row" style="margin-bottom:4px;"><span>Fee (0.5%)</span><span id="swapFeePreview">0.00</span></div>
-          <div class="receipt-row" style="margin-bottom:0;"><span>You Get</span><span style="color:var(--primary);" id="swapReceivePreview">0.00</span></div>
-        </div>
-        <button class="btn" id="btnSwap" onclick="submitSwap()">Swap Instantly</button>
+        <button class="btn" onclick="submitSwap()">Swap Instantly</button>
       </div>
 
-      <!-- P2P Marketplace -->
       <div class="card">
-        <div class="card-title">
-          <span>P2P Escrow Street</span>
-          <button class="btn btn-soft btn-sm" onclick="toggleAdForm()">+ Post Offer</button>
+        <div class="card-head">
+          <span>P2P Escrow Marketplace</span>
+          <button class="btn btn-brand btn-sm" onclick="openSheet('sheet-p2p')">Open P2P Desk</button>
         </div>
-
-        <div id="postAdForm" class="hidden" style="background:#f8fafc; padding:12px; border-radius:14px; margin-bottom:12px; border:1px solid var(--border);">
-          <div class="row">
-            <div class="form-group">
-              <label>Action</label>
-              <select id="adType">
-                <option value="SELL">SELL Crypto</option>
-                <option value="BUY">BUY Crypto</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Asset</label>
-              <select id="adCrypto">
-                <option value="USDT">USDT</option>
-                <option value="SOL">SOL</option>
-                <option value="BTC">BTC</option>
-              </select>
-            </div>
-          </div>
-          <div class="row">
-            <div class="form-group">
-              <label>Fiat</label>
-              <select id="adFiat">
-                <option value="NGN">NGN</option>
-                <option value="USD">USD</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Rate per 1 Coin</label>
-              <input type="number" id="adPrice" placeholder="1650" step="any" />
-            </div>
-          </div>
-          <div class="row">
-            <div class="form-group">
-              <label>Total Crypto</label>
-              <input type="number" id="adTotal" placeholder="100" step="any" />
-            </div>
-            <div class="form-group">
-              <label>Payment Method</label>
-              <input type="text" id="adMethod" placeholder="OPay / Bank Transfer" />
-            </div>
-          </div>
-          <div class="row">
-            <div class="form-group">
-              <label>Min Fiat</label>
-              <input type="number" id="adMin" placeholder="5000" />
-            </div>
-            <div class="form-group">
-              <label>Max Fiat</label>
-              <input type="number" id="adMax" placeholder="165000" />
-            </div>
-          </div>
-          <button class="btn" onclick="submitCreateAd()">Publish P2P Offer</button>
-        </div>
-
-        <div id="p2pAdsList"></div>
-      </div>
-
-      <!-- Active P2P Trades & Chat -->
-      <div class="card">
-        <div class="card-title">My P2P Escrow Trades</div>
-        <div id="myTradesList"></div>
-      </div>
-
-      <div id="tradeRoomCard" class="card hidden">
-        <div class="card-title">
-          <span id="roomTitle">Escrow Chat</span>
-          <span class="pill-tag" id="roomStatus">PENDING</span>
-        </div>
-        <div class="chat-box" id="tradeChatBox"></div>
-        <div class="row" style="grid-template-columns: 3fr 1fr; margin-bottom: 10px;">
-          <input type="text" id="chatInput" placeholder="Chat with trader..." />
-          <button class="btn btn-soft" onclick="sendTradeMessage()">Send</button>
-        </div>
-        <div id="roomActions"></div>
+        <p class="muted">Buy and sell USDT, SOL & BTC directly with verified peers using PostgreSQL atomic escrow.</p>
       </div>
     </div>
 
-    <!-- TAB 5: RECEIPTS & LEDGER -->
-    <div id="tab-receipts" class="tab-panel hidden">
+    <!-- ==================== PAGE 3: WEALTH & VAULTS ==================== -->
+    <div id="page-wealth" class="page-view hidden">
+      <div class="hero-card" style="background:linear-gradient(135deg, #059669, #10b981);">
+        <div class="hero-top"><span>Total Locked in SafeBox Vaults</span><span>14.5% P.A.</span></div>
+        <div class="hero-balance" id="totalVaultBalance">₦0.00</div>
+        <div class="hero-sub"><span>Lock funds toward your goals safely</span></div>
+      </div>
+
       <div class="card">
-        <div class="card-title">Verify Any Receipt Code</div>
-        <div class="row" style="grid-template-columns: 2fr 1fr;">
-          <input type="text" id="appVerifyInput" placeholder="RCP-... or BNK-..." />
-          <button class="btn btn-soft" onclick="verifyReceiptByCode('appVerifyInput')">Verify</button>
+        <div class="card-head">
+          <span>Target Savings Vaults</span>
+          <button class="btn btn-sm" onclick="openSheet('sheet-new-vault')">+ Lock Cash</button>
+        </div>
+        <div id="vaultsListContainer"></div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 4: VIRTUAL CARDS ==================== -->
+    <div id="page-cards" class="page-view hidden">
+      <div class="card">
+        <div class="card-head">
+          <span>Neptune Virtual Cards</span>
+          <button class="btn btn-brand btn-sm" onclick="openSheet('sheet-new-card')">+ Mint Card</button>
+        </div>
+        <p class="muted" style="margin-bottom:12px;">Create USD or NGN virtual cards funded directly from your wallet balance.</p>
+        <div id="cardsListContainer"></div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 5: ME (PROFILE & RECEIPTS) ==================== -->
+    <div id="page-me" class="page-view hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:1.15rem; font-weight:900;" id="meFullName">@neptune</div>
+            <span style="background:var(--emerald-soft); color:#065f46; font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:99px;">Verified Account ✓</span>
+          </div>
+          <button class="btn btn-soft btn-sm" onclick="copyAcct()">Acct: <span id="meAcctNum">9012345678</span></button>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title">Shareable Receipts</div>
-        <div id="myReceiptsList"></div>
+        <div class="card-head">
+          <span>Verifiable Receipts</span>
+          <button class="btn btn-soft btn-sm" onclick="openSheet('sheet-verify')">Check Code</button>
+        </div>
+        <div id="meReceiptsList"></div>
       </div>
 
       <div class="card">
-        <div class="card-title">Full Account Statement</div>
-        <div id="myLedgerList"></div>
+        <div class="card-head">Full Ledger Statement</div>
+        <div id="meLedgerList"></div>
       </div>
+
+      <button class="btn" style="background:#fee2e2; color:#b91c1c; margin-top:6px;" onclick="logout()">Sign Out</button>
     </div>
   </div>
 </div>
 
-<!-- BOTTOM NAVIGATION -->
+<!-- BOTTOM 5-TAB NAVIGATION -->
 <nav class="bottom-nav hidden" id="bottomNav">
-  <button class="nav-item active" data-tab="home" onclick="goTab('home')"><span class="nav-icon">🏠</span>Home</button>
-  <button class="nav-item" data-tab="pay" onclick="goTab('pay')"><span class="nav-icon">💸</span>Send/Bills</button>
-  <button class="nav-item" data-tab="cards" onclick="goTab('cards')"><span class="nav-icon">💳</span>Cards/Vault</button>
-  <button class="nav-item" data-tab="swap" onclick="goTab('swap')"><span class="nav-icon">🔄</span>Swap/P2P</button>
-  <button class="nav-item" data-tab="receipts" onclick="goTab('receipts')"><span class="nav-icon">🧾</span>Receipts</button>
+  <button class="nav-btn active" data-page="home" onclick="switchPage('home')"><span class="nav-ico">🏠</span>Home</button>
+  <button class="nav-btn" data-page="exchange" onclick="switchPage('exchange')"><span class="nav-ico">🔄</span>Swap/P2P</button>
+  <button class="nav-btn" data-page="wealth" onclick="switchPage('wealth')"><span class="nav-ico">🔒</span>Vaults</button>
+  <button class="nav-btn" data-page="cards" onclick="switchPage('cards')"><span class="nav-ico">💳</span>Cards</button>
+  <button class="nav-btn" data-page="me" onclick="switchPage('me')"><span class="nav-ico">👤</span>Me</button>
 </nav>
 
-<!-- VERIFIABLE RECEIPT MODAL -->
-<div class="modal-backdrop" id="receiptModal">
-  <div class="receipt-wrapper">
-    <div class="receipt-paper" id="receiptCaptureArea">
-      <div class="receipt-header">
-        <div style="display:inline-flex; align-items:center; gap:6px; font-weight:900; color:#4f46e5; font-size:0.95rem; margin-bottom:6px;">
-          <svg width="18" height="18" viewBox="0 0 32 32" fill="none">
-            <rect width="32" height="32" rx="8" fill="#4F46E5"/>
-            <path d="M8 25V7L24 25V7" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <line x1="4" y1="16" x2="28" y2="16" stroke="#34D399" stroke-width="3.2" stroke-linecap="round"/>
-          </svg>
-          NEPTUNE WALLET RECEIPT
-        </div>
-        <div style="font-size: 1.5rem; font-weight: 900; margin: 4px 0;" id="rcpAmount">0.00</div>
-        <div style="font-size: 0.78rem; color: #64748b; font-weight:700;" id="rcpType">TRANSFER</div>
+<!-- ==================== INTERACTIVE ACTION SHEETS ==================== -->
+
+<!-- 1. ADD MONEY (REAL PAYSTACK NAIRA DEPOSIT) -->
+<div class="sheet-backdrop" id="sheet-addmoney" onclick="closeSheetOnBg(event)">
+  <div class="sheet-box">
+    <div class="card-head"><span>Deposit Naira (NGN)</span><span style="cursor:pointer;" onclick="closeAllSheets()">✕</span></div>
+    <p class="muted" style="margin-bottom:12px;">Fund your Neptune Naira wallet instantly via Bank Transfer, Card, or USSD.</p>
+    <div class="form-group">
+      <label>Amount to Deposit (NGN)</label>
+      <input type="number" id="depositNgnAmt" placeholder="5000" min="100" />
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('depositNgnAmt').value=2000">+₦2,000</button>
+      <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('depositNgnAmt').value=5000">+₦5,000</button>
+      <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('depositNgnAmt').value=20000">+₦20,000</button>
+    </div>
+    <button class="btn" onclick="startPaystackDeposit()">Pay & Fund Wallet</button>
+  </div>
+</div>
+
+<!-- 2. TO NEPTUNE (@TAG) -->
+<div class="sheet-backdrop" id="sheet-neptune-tx" onclick="closeSheetOnBg(event)">
+  <div class="sheet-box">
+    <div class="card-head"><span>Send to Neptune @Tag (Free)</span><span style="cursor:pointer;" onclick="closeAllSheets()">✕</span></div>
+    <div class="form-group"><label>Recipient @Tag</label><input type="text" id="txRecipient" placeholder="e.g. neptune" /></div>
+    <div class="row">
+      <div class="form-group">
+        <label>Currency</label>
+        <select id="txCurrency"><option value="NGN">NGN (₦)</option><option value="USD">USD ($)</option><option value="USDT">USDT</option><option value="SOL">SOL</option><option value="BTC">BTC</option></select>
       </div>
-      <div class="receipt-row"><span>Reference</span><span id="rcpCode">-</span></div>
-      <div class="receipt-row"><span>Status</span><span style="color:#059669;" id="rcpStatus">SUCCESS</span></div>
-      <div class="receipt-row"><span>From</span><span id="rcpSender">-</span></div>
-      <div class="receipt-row"><span>To</span><span id="rcpReceiver">-</span></div>
-      <div class="receipt-row"><span>Rate</span><span id="rcpRate">1.00</span></div>
-      <div class="receipt-row"><span>Fee</span><span id="rcpFee">0.00</span></div>
-      <div class="receipt-row"><span>Date (UTC)</span><span id="rcpDate">-</span></div>
-      <div class="hash-box">
-        <strong>Cryptographic Proof:</strong><br/>
-        <span id="rcpHash"></span>
+      <div class="form-group"><label>Amount</label><input type="number" id="txAmount" placeholder="2000" step="any" /></div>
+    </div>
+    <div class="form-group"><label>Narration</label><input type="text" id="txNote" placeholder="Transfer note" /></div>
+    <button class="btn" onclick="submitTransfer()">Send Instantly (₦0 Fee)</button>
+  </div>
+</div>
+
+<!-- 3. TO BANK ACCOUNT -->
+<div class="sheet-backdrop" id="sheet-bank-tx" onclick="closeSheetOnBg(event)">
+  <div class="sheet-box">
+    <div class="card-head"><span>Transfer to Any Bank</span><span style="cursor:pointer;" onclick="closeAllSheets()">✕</span></div>
+    <div class="form-group">
+      <label>Select Bank</label>
+      <select id="extBankName">
+        <option value="OPay">OPay</option><option value="PalmPay">PalmPay</option><option value="Kuda Bank">Kuda Bank</option>
+        <option value="GTBank">GTBank</option><option value="Access Bank">Access Bank</option><option value="Zenith Bank">Zenith Bank</option><option value="Moniepoint">Moniepoint MFB</option>
+      </select>
+    </div>
+    <div class="form-group"><label>10-Digit Account Number</label><input type="text" id="extAcctNum" maxlength="10" placeholder="8012345678" /></div>
+    <div class="form-group"><label>Recipient Name</label><input type="text" id="extAcctName" placeholder="Account holder name" /></div>
+    <div class="form-group"><label>Amount (NGN)</label><input type="number" id="extAmount" placeholder="5000" /></div>
+    <button class="btn" onclick="submitExternalBankTransfer()">Confirm Bank Transfer</button>
+  </div>
+</div>
+
+<!-- 4. BILLS -->
+<div class="sheet-backdrop" id="sheet-bills" onclick="closeSheetOnBg(event)">
+  <div class="sheet-box">
+    <div class="card-head"><span id="billSheetTitle">Pay Bills</span><span style="cursor:pointer;" onclick="closeAllSheets()">✕</span></div>
+    <input type="hidden" id="billType" value="AIRTIME" />
+    <div class="form-group">
+      <label>Provider</label>
+      <select id="billProvider">
+        <option value="MTN">MTN</option><option value="Airtel">Airtel</option><option value="Glo">Glo</option><option value="9mobile">9mobile</option>
+        <option value="SportyBet">SportyBet</option><option value="Bet9ja">Bet9ja</option><option value="DStv">DStv</option><option value="GOtv">GOtv</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Phone / User ID / Smartcard</label><input type="text" id="billTarget" placeholder="08030000000" /></div>
+    <div class="form-group"><label>Amount (NGN)</label><input type="number" id="billAmount" placeholder="1000" /></div>
+    <button class="btn" onclick="submitBillPayment()">Pay Now</button>
+  </div>
+</div>
+
+<!-- 5. P2P ESCROW DESK -->
+<div class="sheet-backdrop" id="sheet-p2p" onclick="closeSheetOnBg(event)">
+  <div class="sheet-box">
+    <div class="card-head"><span>Neptune P2P Escrow</span><span style="cursor:pointer;" onclick="closeAllSheets()">✕</span></div>
+    <button class="btn btn-soft btn-sm" style="margin-bottom:10px;" onclick="document.getElementById('p2pCreateBox').classList.toggle('hidden')">+ Post New P2P Ad</button>
+
+    <div id="p2pCreateBox" class="hidden" style="background:#f8fafc; padding:12px; border-radius:14px; margin-bottom:12px;">
+      <div class="row">
+        <div class="form-group"><label>Type</label><select id="adType"><option value="SELL">SELL Crypto</option><option value="BUY">BUY Crypto</option></select></div>
+        <div class="form-group"><label>Coin</label><select id="adCrypto"><option value="USDT">USDT</option><option value="SOL">SOL</option><option value="BTC">BTC</option></select></div>
+      </div>
+      <div class="row">
+        <div class="form-group"><label>Fiat</label><select id="adFiat"><option value="NGN">NGN</option><option value="USD">USD</option></select></div>
+        <div class="form-group"><label>Rate</label><input type="number" id="adPrice" placeholder="1650" /></div>
+      </div>
+      <div class="row">
+        <div class="form-group"><label>Total Coin</label><input type="number" id="adTotal" placeholder="100" /></div>
+        <div class="form-group"><label>Method</label><input type="text" id="adMethod" placeholder="Bank Transfer" /></div>
+      </div>
+      <div class="row">
+        <div class="form-group"><label>Min Fiat</label><input type="number" id="adMin" placeholder="5000" /></div>
+        <div class="form-group"><label>Max Fiat</label><input type="number" id="adMax" placeholder="165000" /></div>
+      </div>
+      <button class="btn" onclick="submitCreateAd()">Publish Ad</button>
+    </div>
+
+    <div id="p2pAdsContainer"></div>
+    <div style="font-weight:800; margin:12px 0 6px;">My Active Trades</div>
+    <div id="p2pTradesContainer"></div>
+
+    <div id="tradeChatCard" class="hidden" style="margin-top:12px; border-top:1px solid var(--border); padding-top:10px;">
+      <div class="card-head"><span id="chatRoomTitle">Trade Room</span><span id="chatRoomStatus" style="color:var(--emerald);">ACTIVE</span></div>
+      <div class="chat-box" id="tradeChatBox"></div>
+      <div class="row" style="grid-template-columns:3fr 1fr; margin-bottom:8px;">
+        <input type="text" id="chatInput" placeholder="Message..." />
+        <button class="btn btn-soft" onclick="sendTradeMessage()">Send</button>
+      </div>
+      <div id="chatRoomActions"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 6. NEW CARD / NEW VAULT / VERIFY / SUPPORT -->
+<div class="sheet-backdrop" id="sheet-new-card" onclick="closeSheetOnBg(event)">
+  <div class="sheet-box">
+    <div class="card-head"><span>Mint Virtual Debit Card</span><span style="cursor:pointer;" onclick="closeAllSheets()">✕</span></div>
+    <div class="form-group"><label>Card Nickname</label><input type="text" id="cardLabel" placeholder="Online Subscriptions Card" /></div>
+    <div class="row">
+      <div class="form-group"><label>Currency</label><select id="cardCurrency"><option value="USD">USD ($)</option><option value="NGN">NGN (₦)</option></select></div>
+      <div class="form-group"><label>Initial Funding</label><input type="number" id="cardFund" placeholder="10" /></div>
+    </div>
+    <button class="btn btn-brand" onclick="createNewCard()">Create Card</button>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="sheet-new-vault" onclick="closeSheetOnBg(event)">
+  <div class="sheet-box">
+    <div class="card-head"><span>Lock Funds in SafeBox</span><span style="cursor:pointer;" onclick="closeAllSheets()">✕</span></div>
+    <div class="form-group"><label>Goal Name</label><input type="text" id="vaultTitle" placeholder="Rent / Emergency / Savings" /></div>
+    <div class="row">
+      <div class="form-group"><label>Currency</label><select id="vaultCurrency"><option value="NGN">NGN (₦)</option><option value="USD">USD ($)</option><option value="USDT">USDT</option></select></div>
+      <div class="form-group"><label>Amount to Lock</label><input type="number" id="vaultDeposit" placeholder="10000" /></div>
+    </div>
+    <div class="form-group"><label>Target Goal</label><input type="number" id="vaultTarget" placeholder="100000" /></div>
+    <button class="btn" onclick="createNewVault()">Lock Funds</button>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="sheet-verify" onclick="closeSheetOnBg(event)">
+  <div class="sheet-box">
+    <div class="card-head"><span>Verify SHA-256 Receipt</span><span style="cursor:pointer;" onclick="closeAllSheets()">✕</span></div>
+    <div class="form-group"><label>Receipt Reference Code</label><input type="text" id="sheetVerifyCode" placeholder="DEP-..., RCP-... or BNK-..." /></div>
+    <button class="btn" onclick="verifyFromInput('sheetVerifyCode')">Check Authenticity</button>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="sheet-support" onclick="closeSheetOnBg(event)">
+  <div class="sheet-box">
+    <div class="card-head"><span>Neptune Support</span><span style="cursor:pointer;" onclick="closeAllSheets()">✕</span></div>
+    <p class="muted" style="line-height:1.5;">Every deposit, transfer, and P2P escrow release generates a tamper-proof SHA-256 receipt you can verify anytime.</p>
+  </div>
+</div>
+
+<!-- VERIFIABLE RECEIPT MODAL -->
+<div class="modal-center" id="receiptModal">
+  <div style="width:100%; max-width:370px;">
+    <div class="receipt-paper" id="receiptCaptureArea">
+      <div style="text-align:center; border-bottom:2px dashed #cbd5e1; padding-bottom:12px; margin-bottom:12px;">
+        <div style="font-weight:900; color:var(--brand); font-size:0.9rem;">NEPTUNE WALLET RECEIPT</div>
+        <div style="font-size:1.5rem; font-weight:900; margin:4px 0; color:var(--emerald);" id="rcpAmount">₦0.00</div>
+        <div class="muted" id="rcpType">TRANSFER</div>
+      </div>
+      <div class="rcp-row"><span>Reference</span><span id="rcpCode">-</span></div>
+      <div class="rcp-row"><span>Status</span><span style="color:var(--emerald);" id="rcpStatus">SUCCESS</span></div>
+      <div class="rcp-row"><span>Sender</span><span id="rcpSender">-</span></div>
+      <div class="rcp-row"><span>Recipient</span><span id="rcpReceiver">-</span></div>
+      <div class="rcp-row"><span>Fee</span><span id="rcpFee">0.00</span></div>
+      <div class="rcp-row"><span>Date (UTC)</span><span id="rcpDate">-</span></div>
+      <div style="background:#f1f5f9; padding:8px; border-radius:8px; font-family:monospace; font-size:0.65rem; word-break:break-all; margin-top:8px;">
+        <strong>SHA-256 Proof:</strong> <span id="rcpHash"></span>
       </div>
     </div>
-    <div class="row" style="margin-top: 12px;">
-      <button class="btn btn-mint" onclick="downloadReceiptImage()">Save Receipt PNG</button>
-      <button class="btn" onclick="closeReceiptModal()">Done</button>
+    <div class="row" style="margin-top:10px;">
+      <button class="btn" onclick="downloadReceiptPng()">Save PNG</button>
+      <button class="btn btn-brand" onclick="document.getElementById('receiptModal').classList.remove('open')">Done</button>
     </div>
   </div>
 </div>
@@ -589,49 +566,103 @@
 <script>
   const SUPABASE_URL = 'https://taxccodqdwzjcahqxeul.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_XcSC_32kIuWlIn6oe_VQ4w_zmUfWTqB';
+  const PAYSTACK_PUBLIC_KEY = 'pk_test_d383e7516a8b00904eccab72a2f9cdce002420a4';
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   let currentUser = null;
   let currentProfile = null;
+  let hideBalances = false;
+  let cachedNgn = 0;
   let activeTradeId = null;
-  let chatSubscription = null;
-
   let usdPrices = { USD: 1, USDT: 1, NGN: 1 / 1650, SOL: 185, BTC: 95000 };
 
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.style.display = 'block';
-    setTimeout(() => { t.style.display = 'none'; }, 3500);
+    setTimeout(() => { t.style.display = 'none'; }, 3200);
   }
 
-  function goTab(tabName) {
-    document.querySelectorAll('.nav-item').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.tab === tabName);
-    });
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-    document.getElementById('tab-' + tabName).classList.remove('hidden');
+  function switchPage(page) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+    document.querySelectorAll('.page-view').forEach(v => v.classList.add('hidden'));
+    document.getElementById('page-' + page).classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function copyAccountNumber() {
-    const num = document.getElementById('acctNumLabel').textContent;
+  function openSheet(id) { document.getElementById(id).classList.add('open'); }
+  function closeAllSheets() { document.querySelectorAll('.sheet-backdrop').forEach(s => s.classList.remove('open')); }
+  function closeSheetOnBg(e) { if (e.target.classList.contains('sheet-backdrop')) closeAllSheets(); }
+
+  function openBillSheet(type, provider) {
+    document.getElementById('billType').value = type;
+    document.getElementById('billProvider').value = provider;
+    document.getElementById('billSheetTitle').textContent = `${provider} (${type})`;
+    openSheet('sheet-bills');
+  }
+
+  function togglePrivacy() {
+    hideBalances = !hideBalances;
+    document.getElementById('eyeIcon').textContent = hideBalances ? '🙈' : '👁️';
+    renderNgnHero();
+  }
+
+  function renderNgnHero() {
+    document.getElementById('heroBalDisplay').textContent = hideBalances
+      ? '₦****.**'
+      : '₦' + Number(cachedNgn).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function copyAcct() {
+    const num = document.getElementById('topAcctNum').textContent;
     navigator.clipboard?.writeText(num);
-    showToast('Account number copied: ' + num);
+    showToast('Account copied: ' + num);
   }
 
   async function fetchLivePrices() {
     try {
       const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=solana,bitcoin,tether&vs_currencies=usd,ngn');
-      const data = await res.json();
-      if (data.solana) usdPrices.SOL = data.solana.usd;
-      if (data.bitcoin) usdPrices.BTC = data.bitcoin.usd;
-      if (data.tether && data.tether.ngn) usdPrices.NGN = 1 / data.tether.ngn;
-      document.getElementById('liveRateLabel').textContent = `1 USDT ≈ ₦${Math.round(1 / usdPrices.NGN).toLocaleString()}`;
+      const d = await res.json();
+      if (d.solana) usdPrices.SOL = d.solana.usd;
+      if (d.bitcoin) usdPrices.BTC = d.bitcoin.usd;
+      if (d.tether?.ngn) usdPrices.NGN = 1 / d.tether.ngn;
+      document.getElementById('liveFxRate').textContent = `1 USDT ≈ ₦${Math.round(1 / usdPrices.NGN).toLocaleString()}`;
       updateSwapPreview();
-    } catch (e) {
-      document.getElementById('liveRateLabel').textContent = '1 USDT ≈ ₦1,650';
-    }
+    } catch (e) {}
+  }
+
+  // PAYSTACK ORGANIC DEPOSIT
+  function startPaystackDeposit() {
+    const amountNgn = parseFloat(document.getElementById('depositNgnAmt').value);
+    if (!amountNgn || amountNgn < 100) return showToast('Minimum deposit is ₦100');
+    if (!currentUser || !currentUser.email) return showToast('Please log in first');
+
+    const ref = 'NPT-' + Date.now() + '-' + Math.floor(Math.random() * 10000);
+
+    const handler = PaystackPop.setup({
+      key: PAYSTACK_PUBLIC_KEY,
+      email: currentUser.email,
+      amount: Math.round(amountNgn * 100),
+      currency: 'NGN',
+      ref: ref,
+      metadata: {
+        user_id: currentUser.id,
+        username: currentProfile?.username || 'neptune_user'
+      },
+      callback: function(response) {
+        closeAllSheets();
+        showToast('Payment received! Confirming webhook...');
+        setTimeout(() => {
+          refreshAll();
+          showToast('₦' + amountNgn.toLocaleString() + ' deposit confirmed!');
+        }, 2500);
+      },
+      onClose: function() {
+        showToast('Deposit window closed');
+      }
+    });
+
+    handler.openIframe();
   }
 
   // AUTH
@@ -639,11 +670,10 @@
     const email = document.getElementById('authEmail').value.trim();
     const password = document.getElementById('authPassword').value;
     const username = document.getElementById('authUsername').value.trim().toLowerCase();
-    if (!email || !password || !username) return showToast('Enter email, password & @tag');
-
+    if (!email || !password || !username) return showToast('Fill email, password & @tag');
     const { error } = await sb.auth.signUp({ email, password, options: { data: { username } } });
     if (error) return showToast(error.message);
-    showToast('Account opened! Entering Neptune...');
+    showToast('Account opened! Loading Neptune...');
     checkSession();
   }
 
@@ -655,64 +685,55 @@
     checkSession();
   }
 
-  async function logout() {
-    await sb.auth.signOut();
-    location.reload();
-  }
+  async function logout() { await sb.auth.signOut(); location.reload(); }
 
   async function checkSession() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return;
 
     currentUser = session.user;
+    await sb.rpc('ensure_user_wallets');
+
     const { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
     currentProfile = prof;
 
-    document.getElementById('authSection').classList.add('hidden');
-    document.getElementById('appSection').classList.remove('hidden');
-    document.getElementById('userHeader').classList.remove('hidden');
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('mainApp').classList.remove('hidden');
     document.getElementById('bottomNav').classList.remove('hidden');
 
-    document.getElementById('navUsername').textContent = '@' + (prof?.username || 'neptune');
-    document.getElementById('acctNumLabel').textContent = prof?.account_number || '9012345678';
-    document.getElementById('bankNameLabel').textContent = prof?.bank_name || 'Neptune MFB';
+    const uname = (prof?.username || 'NEPTUNE').toUpperCase();
+    const acct = prof?.account_number || '9012345678';
+    document.getElementById('topGreetName').textContent = 'Hi, ' + uname;
+    document.getElementById('meFullName').textContent = '@' + (prof?.username || 'neptune');
+    document.getElementById('topAcctNum').textContent = acct;
+    document.getElementById('meAcctNum').textContent = acct;
 
     fetchLivePrices();
-    refreshAllData();
+    refreshAll();
   }
 
-  async function refreshAllData() {
-    await Promise.all([
-      loadWallets(),
-      loadCardsAndVaults(),
-      loadP2PAds(),
-      loadMyTrades(),
-      loadReceiptsAndLedger()
-    ]);
+  async function refreshAll() {
+    await Promise.all([loadWallets(), loadCardsAndVaults(), loadP2P(), loadReceiptsAndLedger()]);
   }
 
-  // WALLETS
   async function loadWallets() {
     const { data } = await sb.from('wallets').select('*').eq('user_id', currentUser.id);
     const order = ['NGN', 'USD', 'USDT', 'SOL', 'BTC'];
     const sorted = (data || []).sort((a, b) => order.indexOf(a.currency) - order.indexOf(b.currency));
 
-    const ngnWallet = sorted.find(w => w.currency === 'NGN');
-    if (ngnWallet) {
-      document.getElementById('heroNgnBalance').textContent =
-        '₦' + Number(ngnWallet.available_balance).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
+    const ngn = sorted.find(w => w.currency === 'NGN');
+    cachedNgn = ngn ? Number(ngn.available_balance) : 0;
+    renderNgnHero();
 
-    document.getElementById('walletsContainer').innerHTML = sorted
+    document.getElementById('multiWalletsGrid').innerHTML = sorted
       .filter(w => w.currency !== 'NGN')
       .map(w => {
-        const decimals = w.currency === 'USD' ? 2 : 4;
-        const symbol = w.currency === 'USD' ? '$' : '';
+        const dec = w.currency === 'USD' ? 2 : 4;
+        const sym = w.currency === 'USD' ? '$' : '';
         return `
-          <div class="wallet-pill">
-            <div class="wallet-pill-top"><span>${w.currency}</span><span>Wallet</span></div>
-            <div class="wallet-pill-amt">${symbol}${Number(w.available_balance).toLocaleString(undefined, { maximumFractionDigits: decimals })}</div>
-            ${Number(w.locked_balance) > 0 ? `<div class="wallet-pill-lock">Locked: ${Number(w.locked_balance).toFixed(decimals)}</div>` : ''}
+          <div class="crypto-box" onclick="switchPage('exchange')" style="cursor:pointer;">
+            <div class="crypto-top"><span>${w.currency}</span><span>Swap ›</span></div>
+            <div class="crypto-val">${sym}${Number(w.available_balance).toLocaleString(undefined, { maximumFractionDigits: dec })}</div>
           </div>
         `;
       }).join('');
@@ -724,20 +745,14 @@
     const currency = document.getElementById('txCurrency').value;
     const amount = parseFloat(document.getElementById('txAmount').value);
     const note = document.getElementById('txNote').value.trim();
+    if (!recipient || !amount || amount <= 0) return showToast('Enter @tag and amount');
 
-    if (!recipient || !amount || amount <= 0) return showToast('Enter valid @tag and amount');
-
-    const { data, error } = await sb.rpc('execute_transfer', {
-      p_recipient_username: recipient,
-      p_currency: currency,
-      p_amount: amount,
-      p_note: note
-    });
+    const { data, error } = await sb.rpc('execute_transfer', { p_recipient_username: recipient, p_currency: currency, p_amount: amount, p_note: note });
     if (error) return showToast(error.message);
-    showToast('Urgent 2k delivered!');
-    document.getElementById('txAmount').value = '';
-    await refreshAllData();
-    openReceiptByCode(data.reference_code);
+    closeAllSheets();
+    showToast('Transfer sent!');
+    await refreshAll();
+    openReceipt(data.reference_code);
   }
 
   async function submitExternalBankTransfer() {
@@ -745,22 +760,16 @@
     const acct = document.getElementById('extAcctNum').value.trim();
     const name = document.getElementById('extAcctName').value.trim();
     const amount = parseFloat(document.getElementById('extAmount').value);
-
-    if (acct.length < 10 || !name || !amount || amount <= 0) {
-      return showToast('Enter 10-digit account, name & amount');
-    }
+    if (acct.length < 10 || !name || !amount || amount <= 0) return showToast('Fill all bank details');
 
     const { data, error } = await sb.rpc('execute_banking_payment', {
-      p_category: 'BANK_TRANSFER',
-      p_recipient_label: `${name} (${bank} • ${acct})`,
-      p_currency: 'NGN',
-      p_amount: amount
+      p_category: 'BANK_TRANSFER', p_recipient_label: `${name} (${bank} • ${acct})`, p_currency: 'NGN', p_amount: amount
     });
     if (error) return showToast(error.message);
-    showToast('Bank transfer sent!');
-    document.getElementById('extAmount').value = '';
-    await refreshAllData();
-    openReceiptByCode(data.reference_code);
+    closeAllSheets();
+    showToast('Bank transfer submitted!');
+    await refreshAll();
+    openReceipt(data.reference_code);
   }
 
   async function submitBillPayment() {
@@ -768,157 +777,121 @@
     const provider = document.getElementById('billProvider').value;
     const target = document.getElementById('billTarget').value.trim();
     const amount = parseFloat(document.getElementById('billAmount').value);
-
-    if (!target || !amount || amount <= 0) return showToast('Enter phone/meter number & amount');
+    if (!target || !amount || amount <= 0) return showToast('Enter number & amount');
 
     const { data, error } = await sb.rpc('execute_banking_payment', {
-      p_category: type,
-      p_recipient_label: `${provider} (${target})`,
-      p_currency: 'NGN',
-      p_amount: amount
+      p_category: type, p_recipient_label: `${provider} (${target})`, p_currency: 'NGN', p_amount: amount
     });
     if (error) return showToast(error.message);
-    showToast(`${provider} payment successful!`);
-    document.getElementById('billAmount').value = '';
-    await refreshAllData();
-    openReceiptByCode(data.reference_code);
+    closeAllSheets();
+    showToast(`${provider} paid!`);
+    await refreshAll();
+    openReceipt(data.reference_code);
   }
 
-  // VIRTUAL CARDS & SAVINGS VAULTS
-  function toggleCardForm() { document.getElementById('newCardForm').classList.toggle('hidden'); }
-  function toggleVaultForm() { document.getElementById('newVaultForm').classList.toggle('hidden'); }
+  // SWAP
+  function getSwapRate(fromC, toC) { return fromC === toC ? 1 : usdPrices[fromC] / usdPrices[toC]; }
+  function updateSwapPreview() {
+    const fromC = document.getElementById('swapFrom').value;
+    const toC = document.getElementById('swapTo').value;
+    const amt = parseFloat(document.getElementById('swapAmount').value) || 0;
+    const fee = amt * 0.005;
+    const rec = (amt - fee) * getSwapRate(fromC, toC);
+    document.getElementById('swapFeePreview').textContent = `${fee.toFixed(4)} ${fromC}`;
+    document.getElementById('swapReceivePreview').textContent = `${rec.toFixed(6)} ${toC}`;
+  }
 
+  async function submitSwap() {
+    const fromC = document.getElementById('swapFrom').value;
+    const toC = document.getElementById('swapTo').value;
+    const amt = parseFloat(document.getElementById('swapAmount').value);
+    if (!amt || amt <= 0) return showToast('Enter swap amount');
+
+    const { data, error } = await sb.rpc('execute_swap', {
+      p_from_currency: fromC, p_to_currency: toC, p_from_amount: amt, p_rate: getSwapRate(fromC, toC)
+    });
+    if (error) return showToast(error.message);
+    showToast('Swap done!');
+    await refreshAll();
+    openReceipt(data.reference_code);
+  }
+
+  // CARDS & VAULTS
   async function createNewCard() {
-    const label = document.getElementById('cardLabel').value.trim() || 'Neptune Virtual Card';
+    const label = document.getElementById('cardLabel').value.trim() || 'Neptune Card';
     const currency = document.getElementById('cardCurrency').value;
     const fund = parseFloat(document.getElementById('cardFund').value) || 0;
-
-    const { error } = await sb.rpc('create_virtual_card', {
-      p_label: label,
-      p_currency: currency,
-      p_fund_amount: fund
-    });
+    const { error } = await sb.rpc('create_virtual_card', { p_label: label, p_currency: currency, p_fund_amount: fund });
     if (error) return showToast(error.message);
-    showToast('Virtual card minted!');
-    toggleCardForm();
-    refreshAllData();
+    closeAllSheets();
+    showToast('Virtual card created!');
+    refreshAll();
   }
 
-  async function toggleFreezeCard(cardId, currentState) {
-    await sb.from('virtual_cards').update({ is_frozen: !currentState }).eq('id', cardId);
-    showToast(!currentState ? 'Card frozen!' : 'Card unfrozen!');
+  async function toggleFreezeCard(id, frozen) {
+    await sb.from('virtual_cards').update({ is_frozen: !frozen }).eq('id', id);
+    showToast(!frozen ? 'Card frozen' : 'Card active');
     loadCardsAndVaults();
   }
 
   async function createNewVault() {
-    const title = document.getElementById('vaultTitle').value.trim() || 'Sapa Protection Vault';
+    const title = document.getElementById('vaultTitle').value.trim() || 'SafeBox Goal';
     const currency = document.getElementById('vaultCurrency').value;
     const deposit = parseFloat(document.getElementById('vaultDeposit').value);
     const target = parseFloat(document.getElementById('vaultTarget').value);
-
-    const { error } = await sb.rpc('create_savings_vault', {
-      p_title: title,
-      p_currency: currency,
-      p_initial_deposit: deposit,
-      p_target_amount: target
-    });
+    const { error } = await sb.rpc('create_savings_vault', { p_title: title, p_currency: currency, p_initial_deposit: deposit, p_target_amount: target });
     if (error) return showToast(error.message);
-    showToast('Funds safely locked away from billing!');
-    toggleVaultForm();
-    refreshAllData();
+    closeAllSheets();
+    showToast('Funds locked in vault!');
+    refreshAll();
   }
 
-  async function breakVault(vaultId) {
-    if (!confirm('Break this vault and move funds back to your main wallet?')) return;
-    const { error } = await sb.rpc('withdraw_savings_vault', { p_vault_id: vaultId });
+  async function breakVault(id) {
+    if (!confirm('Break vault and return money to wallet?')) return;
+    const { error } = await sb.rpc('withdraw_savings_vault', { p_vault_id: id });
     if (error) return showToast(error.message);
-    showToast('Vault broken! Cash returned to wallet.');
-    refreshAllData();
+    showToast('Vault withdrawn!');
+    refreshAll();
   }
 
   async function loadCardsAndVaults() {
     const { data: cards } = await sb.from('virtual_cards').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
-    document.getElementById('virtualCardsList').innerHTML = (cards || []).map(c => {
-      const sym = c.currency === 'NGN' ? '₦' : '$';
-      return `
-        <div class="v-card ${c.currency === 'USD' ? 'usd' : ''}" style="${c.is_frozen ? 'opacity:0.6;' : ''}">
-          <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:800;">
-            <span>${c.card_label}</span>
-            <span>${c.is_frozen ? '❄️ FROZEN' : 'NEPTUNE VERVE/MC'}</span>
-          </div>
-          <div class="v-card-num">${c.card_number}</div>
-          <div style="display:flex; justify-content:space-between; align-items:flex-end;">
-            <div>
-              <div style="font-size:0.7rem; opacity:0.8;">BALANCE</div>
-              <div style="font-size:1.15rem; font-weight:900;">${sym}${Number(c.balance).toLocaleString()}</div>
-            </div>
-            <div style="font-size:0.78rem;">EXP ${c.expiry} • CVV ${c.cvv}</div>
-            <button class="btn btn-sm" style="background:rgba(255,255,255,0.2); color:#fff;" onclick="toggleFreezeCard('${c.id}', ${c.is_frozen})">
-              ${c.is_frozen ? 'Unfreeze' : 'Freeze'}
-            </button>
-          </div>
+    document.getElementById('cardsListContainer').innerHTML = (cards || []).map(c => `
+      <div class="v-card ${c.currency === 'NGN' ? 'green' : ''}" style="${c.is_frozen ? 'opacity:0.6;' : ''}">
+        <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:800;">
+          <span>${c.card_label}</span><span>${c.is_frozen ? '❄️ FROZEN' : 'NEPTUNE VIRTUAL'}</span>
         </div>
-      `;
-    }).join('') || '<p class="muted">No virtual cards yet. Mint one for online subscriptions!</p>';
+        <div class="v-card-num">${c.card_number}</div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+          <div><div style="font-size:0.68rem; opacity:0.8;">BALANCE</div><div style="font-size:1.1rem; font-weight:900;">${c.currency === 'NGN' ? '₦' : '$'}${Number(c.balance).toLocaleString()}</div></div>
+          <div style="font-size:0.75rem;">EXP ${c.expiry} • CVV ${c.cvv}</div>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);" onclick="toggleFreezeCard('${c.id}', ${c.is_frozen})">${c.is_frozen ? 'Unfreeze' : 'Freeze'}</button>
+        </div>
+      </div>
+    `).join('') || '<p class="muted">No cards yet. Tap + Mint Card above!</p>';
 
     const { data: vaults } = await sb.from('savings_vaults').select('*').eq('user_id', currentUser.id).eq('status', 'ACTIVE').order('created_at', { ascending: false });
-    document.getElementById('savingsVaultsList').innerHTML = (vaults || []).map(v => {
+    let totalLockedNgn = 0;
+    document.getElementById('vaultsListContainer').innerHTML = (vaults || []).map(v => {
+      if (v.currency === 'NGN') totalLockedNgn += Number(v.saved_amount);
       const pct = Math.min(100, Math.round((v.saved_amount / v.target_amount) * 100));
       return `
-        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:15px; padding:13px; margin-bottom:10px;">
-          <div style="display:flex; justify-content:space-between; font-weight:800; font-size:0.9rem;">
-            <span>🔒 ${v.title}</span>
-            <span style="color:var(--mint);">${pct}%</span>
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; font-weight:800; font-size:0.88rem;">
+            <span>🔒 ${v.title}</span><span style="color:var(--emerald);">${pct}%</span>
           </div>
-          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+          <div class="prog-bg"><div class="prog-fill" style="width:${pct}%"></div></div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
             <span class="muted">${Number(v.saved_amount).toLocaleString()} / ${Number(v.target_amount).toLocaleString()} ${v.currency}</span>
-            <button class="btn btn-danger btn-sm" onclick="breakVault('${v.id}')">Break Vault</button>
+            <button class="btn btn-sm" style="background:#fee2e2; color:#b91c1c;" onclick="breakVault('${v.id}')">Break</button>
           </div>
         </div>
       `;
-    }).join('') || '<p class="muted">No active vaults yet. Lock money before weekend billing hits!</p>';
+    }).join('') || '<p class="muted">No active vaults yet.</p>';
+    document.getElementById('totalVaultBalance').textContent = '₦' + totalLockedNgn.toLocaleString(undefined, { minimumFractionDigits: 2 });
   }
 
-  // SWAP & P2P
-  function getSwapRate(fromCurr, toCurr) {
-    if (fromCurr === toCurr) return 1;
-    return usdPrices[fromCurr] / usdPrices[toCurr];
-  }
-
-  function updateSwapPreview() {
-    const fromCurr = document.getElementById('swapFrom').value;
-    const toCurr = document.getElementById('swapTo').value;
-    const amt = parseFloat(document.getElementById('swapAmount').value) || 0;
-    const rate = getSwapRate(fromCurr, toCurr);
-    const fee = amt * 0.005;
-    const receive = (amt - fee) * rate;
-    document.getElementById('swapFeePreview').textContent = `${fee.toFixed(4)} ${fromCurr}`;
-    document.getElementById('swapReceivePreview').textContent = `${receive.toFixed(6)} ${toCurr}`;
-  }
-
-  async function submitSwap() {
-    const fromCurr = document.getElementById('swapFrom').value;
-    const toCurr = document.getElementById('swapTo').value;
-    const amt = parseFloat(document.getElementById('swapAmount').value);
-    if (!amt || amt <= 0) return showToast('Enter amount to swap');
-
-    const { data, error } = await sb.rpc('execute_swap', {
-      p_from_currency: fromCurr,
-      p_to_currency: toCurr,
-      p_from_amount: amt,
-      p_rate: getSwapRate(fromCurr, toCurr)
-    });
-    if (error) return showToast(error.message);
-    showToast('Swap completed!');
-    document.getElementById('swapAmount').value = '';
-    updateSwapPreview();
-    await refreshAllData();
-    openReceiptByCode(data.reference_code);
-  }
-
-  function toggleAdForm() { document.getElementById('postAdForm').classList.toggle('hidden'); }
-
+  // P2P MARKETPLACE
   async function submitCreateAd() {
     const { error } = await sb.rpc('create_p2p_ad', {
       p_ad_type: document.getElementById('adType').value,
@@ -928,203 +901,146 @@
       p_total_amount: parseFloat(document.getElementById('adTotal').value),
       p_min_limit: parseFloat(document.getElementById('adMin').value),
       p_max_limit: parseFloat(document.getElementById('adMax').value),
-      p_payment_method: document.getElementById('adMethod').value.trim() || 'OPay / Bank Transfer'
+      p_payment_method: document.getElementById('adMethod').value.trim() || 'Bank Transfer'
     });
     if (error) return showToast(error.message);
-    showToast('P2P offer live!');
-    toggleAdForm();
-    refreshAllData();
+    showToast('P2P Ad live!');
+    document.getElementById('p2pCreateBox').classList.add('hidden');
+    refreshAll();
   }
 
-  async function loadP2PAds() {
-    const { data } = await sb.from('p2p_ads').select('*, profiles(username)').eq('status', 'ACTIVE').order('created_at', { ascending: false });
-    const container = document.getElementById('p2pAdsList');
-    if (!data || data.length === 0) {
-      container.innerHTML = '<p class="muted">No P2P offers yet. Post the first offer!</p>';
-      return;
-    }
-    container.innerHTML = data.map(ad => {
-      const actionLabel = ad.ad_type === 'SELL' ? `Buy ${ad.crypto_currency}` : `Sell ${ad.crypto_currency}`;
+  async function loadP2P() {
+    const { data: ads } = await sb.from('p2p_ads').select('*, profiles(username)').eq('status', 'ACTIVE').order('created_at', { ascending: false });
+    document.getElementById('p2pAdsContainer').innerHTML = (ads || []).map(ad => {
       const isMine = ad.merchant_id === currentUser.id;
       return `
-        <div class="list-item">
+        <div class="list-row">
           <div>
-            <strong>@${ad.profiles?.username}</strong> <span class="pill-tag">${ad.ad_type}ING ${ad.crypto_currency}</span>
-            <div style="font-size:1.05rem; font-weight:900; margin:4px 0;">${Number(ad.price).toLocaleString()} ${ad.fiat_currency}</div>
+            <strong>@${ad.profiles?.username}</strong> (${ad.ad_type} ${ad.crypto_currency})
+            <div style="font-weight:900;">${Number(ad.price).toLocaleString()} ${ad.fiat_currency}</div>
             <div class="muted">Avail: ${ad.remaining_amount} ${ad.crypto_currency} • ${ad.payment_method}</div>
           </div>
-          <div>
-            ${isMine ? '<span class="muted">Your Ad</span>' : `<button class="btn btn-sm" onclick="startTrade('${ad.id}', '${ad.fiat_currency}', ${ad.min_limit}, ${ad.max_limit})">${actionLabel}</button>`}
-          </div>
+          ${isMine ? '<span class="muted">Your Ad</span>' : `<button class="btn btn-sm" onclick="startTrade('${ad.id}', '${ad.fiat_currency}', ${ad.min_limit}, ${ad.max_limit})">Trade</button>`}
         </div>
       `;
-    }).join('');
+    }).join('') || '<p class="muted">No P2P offers yet.</p>';
+
+    const { data: trades } = await sb.from('p2p_trades').select('*').or(`buyer_id.eq.${currentUser.id},seller_id.eq.${currentUser.id}`).order('created_at', { ascending: false });
+    document.getElementById('p2pTradesContainer').innerHTML = (trades || []).map(t => `
+      <div class="list-row">
+        <div><strong>${t.crypto_amount} ${t.crypto_currency}</strong> ↔ ${t.fiat_amount} ${t.fiat_currency}<div class="muted">${t.status}</div></div>
+        <button class="btn btn-soft btn-sm" onclick="openTradeRoom('${t.id}')">Chat</button>
+      </div>
+    `).join('') || '<p class="muted">No trades yet.</p>';
   }
 
-  async function startTrade(adId, fiatCurr, minL, maxL) {
-    const input = prompt(`Enter ${fiatCurr} amount (${minL} - ${maxL}):`);
-    const fiatAmt = parseFloat(input);
-    if (!fiatAmt || fiatAmt <= 0) return;
-
-    const { data: tradeId, error } = await sb.rpc('initiate_p2p_trade', { p_ad_id: adId, p_fiat_amount: fiatAmt });
+  async function startTrade(adId, fiat, minL, maxL) {
+    const amt = parseFloat(prompt(`Enter ${fiat} amount (${minL} - ${maxL}):`));
+    if (!amt || amt <= 0) return;
+    const { data: tid, error } = await sb.rpc('initiate_p2p_trade', { p_ad_id: adId, p_fiat_amount: amt });
     if (error) return showToast(error.message);
-    showToast('Escrow locked! Opening chat...');
-    await refreshAllData();
-    openTradeRoom(tradeId);
+    showToast('Escrow locked!');
+    await refreshAll();
+    openTradeRoom(tid);
   }
 
-  async function loadMyTrades() {
-    const { data } = await sb.from('p2p_trades').select('*').or(`buyer_id.eq.${currentUser.id},seller_id.eq.${currentUser.id}`).order('created_at', { ascending: false });
-    document.getElementById('myTradesList').innerHTML = (data || []).map(t => {
-      const role = t.buyer_id === currentUser.id ? 'BUYING' : 'SELLING';
-      return `
-        <div class="list-item">
-          <div>
-            <strong>${role} ${t.crypto_amount} ${t.crypto_currency}</strong>
-            <div class="muted">${t.fiat_amount} ${t.fiat_currency} • ${t.status}</div>
-          </div>
-          <button class="btn btn-soft btn-sm" onclick="openTradeRoom('${t.id}')">Chat</button>
-        </div>
-      `;
-    }).join('') || '<p class="muted">No active P2P trades.</p>';
-  }
+  async function openTradeRoom(tid) {
+    activeTradeId = tid;
+    const { data: t } = await sb.from('p2p_trades').select('*').eq('id', tid).single();
+    if (!t) return;
+    document.getElementById('tradeChatCard').classList.remove('hidden');
+    document.getElementById('chatRoomTitle').textContent = `${t.crypto_amount} ${t.crypto_currency} ↔ ${t.fiat_amount} ${t.fiat_currency}`;
+    document.getElementById('chatRoomStatus').textContent = t.status;
+    const isBuyer = t.buyer_id === currentUser.id;
+    const act = document.getElementById('chatRoomActions');
+    act.innerHTML = '';
+    if (t.status === 'PENDING_PAYMENT' && isBuyer) act.innerHTML = `<button class="btn" onclick="markPaid('${t.id}')">I Have Paid</button>`;
+    else if ((t.status === 'PENDING_PAYMENT' || t.status === 'PAID') && !isBuyer) act.innerHTML = `<button class="btn btn-brand" onclick="releaseEscrow('${t.id}')">Release Crypto</button>`;
 
-  async function openTradeRoom(tradeId) {
-    activeTradeId = tradeId;
-    const { data: trade } = await sb.from('p2p_trades').select('*').eq('id', tradeId).single();
-    if (!trade) return;
-
-    document.getElementById('tradeRoomCard').classList.remove('hidden');
-    document.getElementById('roomTitle').textContent = `${trade.crypto_amount} ${trade.crypto_currency} ↔ ${trade.fiat_amount} ${trade.fiat_currency}`;
-    document.getElementById('roomStatus').textContent = trade.status;
-
-    const isBuyer = trade.buyer_id === currentUser.id;
-    const actionsDiv = document.getElementById('roomActions');
-    actionsDiv.innerHTML = '';
-
-    if (trade.status === 'PENDING_PAYMENT' && isBuyer) {
-      actionsDiv.innerHTML = `<button class="btn btn-mint" onclick="markPaid('${trade.id}')">I Have Sent Payment</button>`;
-    } else if ((trade.status === 'PENDING_PAYMENT' || trade.status === 'PAID') && !isBuyer) {
-      actionsDiv.innerHTML = `<button class="btn btn-mint" onclick="releaseEscrow('${trade.id}')">Confirm & Release Crypto</button>`;
-    }
-
-    loadChatMessages(tradeId);
-    if (chatSubscription) sb.removeChannel(chatSubscription);
-    chatSubscription = sb.channel('trade-' + tradeId)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'p2p_messages', filter: `trade_id=eq.${tradeId}` }, () => loadChatMessages(tradeId))
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'p2p_trades', filter: `id=eq.${tradeId}` }, () => { openTradeRoom(tradeId); refreshAllData(); })
-      .subscribe();
-  }
-
-  async function loadChatMessages(tradeId) {
-    const { data } = await sb.from('p2p_messages').select('*').eq('trade_id', tradeId).order('created_at', { ascending: true });
+    const { data: msgs } = await sb.from('p2p_messages').select('*').eq('trade_id', tid).order('created_at', { ascending: true });
     const box = document.getElementById('tradeChatBox');
-    box.innerHTML = (data || []).map(m => {
-      if (m.is_system_message) return `<div class="msg sys">${m.message}</div>`;
-      return `<div class="msg ${m.sender_id === currentUser.id ? 'mine' : 'theirs'}">${m.message}</div>`;
-    }).join('');
+    box.innerHTML = (msgs || []).map(m => m.is_system_message ? `<div class="msg sys">${m.message}</div>` : `<div class="msg ${m.sender_id === currentUser.id ? 'mine' : 'theirs'}">${m.message}</div>`).join('');
     box.scrollTop = box.scrollHeight;
   }
 
   async function sendTradeMessage() {
-    const input = document.getElementById('chatInput');
-    const text = input.value.trim();
-    if (!text || !activeTradeId) return;
-    input.value = '';
-    await sb.from('p2p_messages').insert({ trade_id: activeTradeId, sender_id: currentUser.id, message: text });
+    const inp = document.getElementById('chatInput');
+    if (!inp.value.trim() || !activeTradeId) return;
+    const txt = inp.value.trim(); inp.value = '';
+    await sb.from('p2p_messages').insert({ trade_id: activeTradeId, sender_id: currentUser.id, message: txt });
+    openTradeRoom(activeTradeId);
   }
 
-  async function markPaid(tradeId) {
-    const { error } = await sb.rpc('mark_p2p_paid', { p_trade_id: tradeId });
+  async function markPaid(tid) {
+    const { error } = await sb.rpc('mark_p2p_paid', { p_trade_id: tid });
     if (error) return showToast(error.message);
-    showToast('Marked as paid!');
-    openTradeRoom(tradeId);
+    openTradeRoom(tid);
   }
 
-  async function releaseEscrow(tradeId) {
-    const { data, error } = await sb.rpc('release_p2p_escrow', { p_trade_id: tradeId });
+  async function releaseEscrow(tid) {
+    const { data, error } = await sb.rpc('release_p2p_escrow', { p_trade_id: tid });
     if (error) return showToast(error.message);
-    showToast('Crypto released!');
-    await refreshAllData();
-    openTradeRoom(tradeId);
-    openReceiptByCode(data.reference_code);
+    closeAllSheets();
+    await refreshAll();
+    openReceipt(data.reference_code);
   }
 
   // RECEIPTS & LEDGER
   async function loadReceiptsAndLedger() {
     const { data: rcps } = await sb.from('receipts').select('*').or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`).order('created_at', { ascending: false }).limit(20);
-    document.getElementById('myReceiptsList').innerHTML = (rcps || []).map(r => `
-      <div class="list-item">
-        <div>
-          <strong>${r.reference_code}</strong> <span class="pill-tag">${r.tx_type}</span>
-          <div class="muted">${r.from_amount} ${r.from_currency} → ${r.receiver_username}</div>
-        </div>
-        <button class="btn btn-soft btn-sm" onclick="openReceiptByCode('${r.reference_code}')">View</button>
+    document.getElementById('meReceiptsList').innerHTML = (rcps || []).map(r => `
+      <div class="list-row">
+        <div><strong>${r.reference_code}</strong><div class="muted">${r.tx_type} • ${r.from_amount} ${r.from_currency}</div></div>
+        <button class="btn btn-soft btn-sm" onclick="openReceipt('${r.reference_code}')">View</button>
       </div>
     `).join('') || '<p class="muted">No receipts yet.</p>';
 
     const { data: entries } = await sb.from('ledger_entries').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(20);
-    const ledgerHtml = (entries || []).map(e => `
-      <div class="list-item">
-        <div>
-          <strong>${e.description}</strong>
-          <div class="muted">${new Date(e.created_at).toLocaleString()}</div>
-        </div>
-        <div style="text-align:right;">
-          <strong style="color:${e.entry_type === 'CREDIT' ? 'var(--mint)' : 'var(--text)'};">
-            ${e.entry_type === 'CREDIT' ? '+' : '-'}${Number(e.amount).toLocaleString()} ${e.currency}
-          </strong>
-          <div class="muted">Bal: ${Number(e.balance_after).toLocaleString()}</div>
-        </div>
+    const rows = (entries || []).map(e => `
+      <div class="list-row">
+        <div><strong>${e.description}</strong><div class="muted">${new Date(e.created_at).toLocaleString()}</div></div>
+        <strong style="color:${e.entry_type === 'CREDIT' ? 'var(--emerald)' : 'var(--text)'};">${e.entry_type === 'CREDIT' ? '+' : '-'}${Number(e.amount).toLocaleString()} ${e.currency}</strong>
       </div>
-    `).join('') || '<p class="muted">No transactions yet.</p>';
+    `).join('') || '<p class="muted">No transactions yet. Tap + Add Money to fund your wallet!</p>';
 
-    document.getElementById('myLedgerList').innerHTML = ledgerHtml;
-    document.getElementById('homeRecentList').innerHTML = (entries || []).slice(0, 5).map(e => `
-      <div class="list-item">
+    document.getElementById('meLedgerList').innerHTML = rows;
+    document.getElementById('homeRecentTx').innerHTML = (entries || []).slice(0, 4).map(e => `
+      <div class="list-row">
         <div><strong>${e.description}</strong><div class="muted">${e.currency}</div></div>
-        <strong style="color:${e.entry_type === 'CREDIT' ? 'var(--mint)' : 'var(--text)'};">
-          ${e.entry_type === 'CREDIT' ? '+' : '-'}${Number(e.amount).toLocaleString()}
-        </strong>
+        <strong style="color:${e.entry_type === 'CREDIT' ? 'var(--emerald)' : 'var(--text)'};">${e.entry_type === 'CREDIT' ? '+' : '-'}${Number(e.amount).toLocaleString()}</strong>
       </div>
-    `).join('') || '<p class="muted">No money moves yet. Try sending urgent 2k!</p>';
+    `).join('') || '<p class="muted">No deposits or transfers yet. Tap + Add Money above!</p>';
   }
 
-  async function verifyReceiptByCode(inputId) {
-    const code = document.getElementById(inputId).value.trim().toUpperCase();
-    if (!code) return showToast('Paste a receipt code');
-    openReceiptByCode(code);
+  function verifyFromInput(id) {
+    const code = document.getElementById(id).value.trim().toUpperCase();
+    if (!code) return showToast('Enter receipt code');
+    closeAllSheets();
+    openReceipt(code);
   }
 
-  async function openReceiptByCode(code) {
+  async function openReceipt(code) {
     const { data: r, error } = await sb.from('receipts').select('*').eq('reference_code', code).single();
-    if (error || !r) return showToast('Receipt code not found');
-
+    if (error || !r) return showToast('Receipt not found');
     document.getElementById('rcpAmount').textContent = `${Number(r.to_amount).toLocaleString()} ${r.to_currency}`;
     document.getElementById('rcpType').textContent = `${r.tx_type} (${r.from_amount} ${r.from_currency})`;
     document.getElementById('rcpCode').textContent = r.reference_code;
     document.getElementById('rcpStatus').textContent = r.status;
     document.getElementById('rcpSender').textContent = r.sender_username;
     document.getElementById('rcpReceiver').textContent = r.receiver_username;
-    document.getElementById('rcpRate').textContent = Number(r.exchange_rate).toFixed(4);
     document.getElementById('rcpFee').textContent = `${r.fee_amount} ${r.from_currency}`;
     document.getElementById('rcpDate').textContent = new Date(r.created_at).toUTCString();
     document.getElementById('rcpHash').textContent = r.verification_hash;
-
     document.getElementById('receiptModal').classList.add('open');
   }
 
-  async function downloadReceiptImage() {
-    const area = document.getElementById('receiptCaptureArea');
-    const code = document.getElementById('rcpCode').textContent || 'neptune-receipt';
-    const canvas = await html2canvas(area, { scale: 2, backgroundColor: '#ffffff' });
+  async function downloadReceiptPng() {
+    const canvas = await html2canvas(document.getElementById('receiptCaptureArea'), { scale: 2, backgroundColor: '#ffffff' });
     const link = document.createElement('a');
-    link.download = `${code}.png`;
+    link.download = (document.getElementById('rcpCode').textContent || 'neptune') + '.png';
     link.href = canvas.toDataURL('image/png');
     link.click();
   }
-
-  function closeReceiptModal() { document.getElementById('receiptModal').classList.remove('open'); }
 
   checkSession();
 </script>
